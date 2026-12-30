@@ -1,10 +1,7 @@
 # DevMon
 DevMon: A Windows network monitor that pings your devices and shows which ones are online
 
-![Screenshot](https://github.com/RemusRigo/DevMon-VB.NET/blob/main/Screenshots/Screenshot1.png)<br>
-![Screenshot](https://github.com/RemusRigo/DevMon-VB.NET/blob/main/Screenshots/Screenshot2.png)<br>
-![Screenshot](https://github.com/RemusRigo/DevMon-VB.NET/blob/main/Screenshots/Screenshot3.png)
-
+![Screenshot](https://github.com/RemusRigo/DesktopWidget-VB.NET/blob/main/Screenshots/Screenshot.png)
 
 
 ## 👤 Author
@@ -44,11 +41,12 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 <br>
 ![status](https://img.shields.io/badge/status-in%20progress-orange)
 <br>
-![Downloads](https://img.shields.io/github/downloads/RemusRigo/DevMon-VB.NET/total)
+![Downloads](https://img.shields.io/github/downloads/RemusRigo/DesktopWidget-VB.NET/total)
 
 
 
 ## 🗺️ Roadmap
 
+* 2026-12-31: Add: Save widget position to registry
 * 2026-12-31: Add: main project + test widget
 * 2026-12-31: Project started
