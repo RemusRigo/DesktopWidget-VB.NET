@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+   <PropertyGroup>
+      <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+      <GenerateDependencyFile>false</GenerateDependencyFile>
+      <OutputType>Library</OutputType>
+      <Platforms>x86;x64</Platforms>
+      <RootNamespace>DigitalClock</RootNamespace>
+      <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
+      <TargetFrameworks Condition="'$(BuildingInsideVisualStudio)' == 'true'">net10.0-windows</TargetFrameworks>
+      <UseWindowsForms>true</UseWindowsForms>
+   </PropertyGroup>
+
+   <PropertyGroup Condition="'$(TargetFramework)' != ''">
+      <TfmName>$(TargetFramework.Replace('-windows', ''))</TfmName>
+      <TfmName Condition="'$(TargetFramework)' == 'net48'">net4.8</TfmName>
+      <OutputPath>..\bin\$(Configuration)\$(TfmName) $(Platform)\Widgets\</OutputPath>
+      <IntermediateOutputPath>obj\$(Configuration)\$(TfmName) $(Platform)\</IntermediateOutputPath>
+   </PropertyGroup>
+
+   <PropertyGroup Condition="'$(Platform)' == 'x86' Or '$(Platform)' == 'x64'">
+      <PlatformTarget>$(Platform)</PlatformTarget>
+   </PropertyGroup>
+
+   <ItemGroup>
+     <None Include="My Project\Application.myapp" />
+   </ItemGroup>
+
+   <Target Name="RenameToWidget" AfterTargets="CopyFilesToOutputDirectory">
+      <Move SourceFiles="$(OutDir)$(TargetName).dll" DestinationFiles="$(OutDir)$(TargetName).widget" />
+      <ItemGroup>
+         <FileWrites Include="$(OutDir)$(TargetName).widget" />
+      </ItemGroup>
+   </Target>
+
+   <ItemGroup>
+      <ProjectReference Include="..\WidgetApi\WidgetApi.vbproj" Private="false" />
+   </ItemGroup>
+
+</Project>
