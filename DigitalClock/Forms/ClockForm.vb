@@ -1,6 +1,7 @@
 ﻿Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports WidgetApi
 
 ' A borderless window with rounded corners that looks like a card
 Public Class ClockForm
@@ -12,10 +13,12 @@ Public Class ClockForm
    Private WithEvents tmrClock As New System.Windows.Forms.Timer()
    Private ReadOnly mnuCard As New ContextMenuStrip()
 
+   Private ReadOnly widget As IWidget
    Private isDragging As Boolean
    Private dragStart As Point
 
-   Public Sub New()
+   Public Sub New(widget As IWidget)
+      Me.widget = widget
       Text = "Digital Clock"
       FormBorderStyle = FormBorderStyle.None
       ShowInTaskbar = False
@@ -35,6 +38,7 @@ Public Class ClockForm
       Padding = New Padding(6)
 
       mnuCard.Items.Add("&Close", Nothing, Sub() Close())
+      AddHandler mnuCard.Opening, Sub(sender, e) e.Cancel = widget.Locked
       ContextMenuStrip = mnuCard
       lblTime.ContextMenuStrip = mnuCard
 
@@ -63,7 +67,7 @@ Public Class ClockForm
 
    ' Remembers where the card was grabbed; the label covers most of the card, so both are handled
    Private Sub Card_MouseDown(sender As Object, e As MouseEventArgs) Handles MyBase.MouseDown, lblTime.MouseDown
-      If e.Button <> MouseButtons.Left Then Return
+      If widget.Locked OrElse e.Button <> MouseButtons.Left Then Return
       isDragging = True
       dragStart = e.Location
    End Sub

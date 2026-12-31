@@ -47,6 +47,7 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
+* 2026-12-31: Add: Allow only one instance to run
 * 2026-12-31: Add: Save widget position to registry
 * 2026-12-31: Add: main project + test widget
 * 2026-12-31: Project started

@@ -31,5 +31,11 @@ Namespace My
       End Sub
 #End If
 
+      ' Runs in the first copy when someone starts the app again
+      Private Sub MyApplication_StartupNextInstance(sender As Object, e As StartupNextInstanceEventArgs) Handles Me.StartupNextInstance
+         e.BringToForeground = False   ' the main form is hidden
+         TryCast(MainForm, frmDesktopWidgets)?.ShowAlreadyRunning()
+      End Sub
+
    End Class
 End Namespace

@@ -6,11 +6,36 @@ Public Class WidgetRunner
    Private ReadOnly widget As IWidget
    Private ReadOnly positions As WidgetPositions
    Private window As Form
+   Private pin As DesktopPin
 
-   Public Sub New(widget As IWidget, positions As WidgetPositions)
+   Public Sub New(fileName As String, widget As IWidget, positions As WidgetPositions)
+      Me.FileName = fileName
       Me.widget = widget
       Me.positions = positions
    End Sub
+
+   Public ReadOnly Property FileName As String
+
+   Public ReadOnly Property Title As String
+      Get
+         Return widget.Title
+      End Get
+   End Property
+
+   Public ReadOnly Property Description As String
+      Get
+         Return widget.Description
+      End Get
+   End Property
+
+   Public Property Locked As Boolean
+      Get
+         Return widget.Locked
+      End Get
+      Set(value As Boolean)
+         widget.Locked = value
+      End Set
+   End Property
 
    Public ReadOnly Property Name As String
       Get
@@ -30,7 +55,9 @@ Public Class WidgetRunner
       Dim newWindow = widget.CreateWindow()
       positions.Restore(Name, newWindow)
       AddHandler newWindow.FormClosed, AddressOf Window_FormClosed
+      pin = New DesktopPin(newWindow)
       newWindow.Show()
+      newWindow.SendToBack()
       window = newWindow
    End Sub
 

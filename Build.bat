@@ -1,7 +1,6 @@
 color 02
-dotnet restore
 
-@timeout 3
+dotnet restore
 
 dotnet build -f net48 -c Release -p:Platform=x64 -p:DebugType=None -p:DebugSymbols=false
 dotnet build -f net48 -c Release -p:Platform=x86 -p:DebugType=None -p:DebugSymbols=false

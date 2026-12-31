@@ -1,8 +1,9 @@
 ﻿Imports System.IO
 Imports System.Reflection
+Imports System.Text
 Imports WidgetApi
 
-' The main form is never shown: it owns the tray icon and runs the widgets
+' The main form starts hidden: it owns the tray icon, runs the widgets and shows the widget list
 Public Class frmDesktopWidgets
 
    Private ReadOnly positions As New WidgetPositions()
@@ -10,18 +11,66 @@ Public Class frmDesktopWidgets
    Private WithEvents mnuTray As ContextMenuStrip
    Private trayIcon As NotifyIcon
    Private started As Boolean
+   Private canShow As Boolean
+   Private exiting As Boolean
 
-   ' Called when the application wants to show the form; keeps it hidden and starts the widgets once
+#Region "Overridden Subs"
+
+   '-----------------------------------------------------------------------------------------------
+   ' SetVisibleCore: Starts the widgets once; the form stays hidden until ShowWidgetList allows it
    Protected Overrides Sub SetVisibleCore(value As Boolean)
       If Not started Then
          started = True
          CreateHandle()
-         BeginInvoke(New Action(AddressOf StartWidgets))
+         BeginInvoke(New Action(AddressOf BuildContextMenu))
       End If
-      MyBase.SetVisibleCore(False)
+      MyBase.SetVisibleCore(value AndAlso canShow)
    End Sub
 
-   Private Sub StartWidgets()
+#End Region
+
+#Region "Events"
+
+   '-----------------------------------------------------------------------------------------------
+   ' frmDesktopWidgets: Load
+   Private Sub frmDesktopWidgets_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+      lvWidgets.View = View.Details
+      lvWidgets.CheckBoxes = True
+      lvWidgets.Columns.Add("Widget", 150, HorizontalAlignment.Left)
+      lvWidgets.Columns.Add("Title", 100, HorizontalAlignment.Left)
+      lvWidgets.Columns.Add("Description", 350, HorizontalAlignment.Left)
+      FillWidgetList()
+   End Sub
+
+   '-----------------------------------------------------------------------------------------------
+   ' frmDesktopWidgets: FormClosing: hides the form
+   Private Sub frmDesktopWidgets_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+      If e.CloseReason = CloseReason.UserClosing AndAlso Not exiting Then
+         e.Cancel = True
+         Hide()
+      End If
+   End Sub
+
+
+   '-----------------------------------------------------------------------------------------------
+   ' frmDesktopWidgets: FormClosed: Close the widgets (+saves their positions)
+   Private Sub frmDesktopWidgets_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+      If trayIcon IsNot Nothing Then trayIcon.Visible = False
+      Try
+         For Each runner In runners
+            runner.Close()
+         Next
+      Catch ex As Exception
+         ShowError("Positions not saved: " & ex.Message)
+      End Try
+   End Sub
+
+#End Region
+
+   '-----------------------------------------------------------------------------------------------
+   ' BuildContextMenu: Build the SystemTray ContextMenu and load *.widgets
+   Private Sub BuildContextMenu()
+      If components Is Nothing Then components = New System.ComponentModel.Container()
       mnuTray = New ContextMenuStrip(components)
       trayIcon = New NotifyIcon(components) With {
          .Icon = SystemIcons.Application,
@@ -37,7 +86,14 @@ Public Class frmDesktopWidgets
          mnuTray.Items.Add(New ToolStripMenuItem(runner.Name, Nothing, AddressOf WidgetItem_Click) With {.Tag = runner})
       Next
       If runners.Count > 0 Then mnuTray.Items.Add(New ToolStripSeparator())
-      mnuTray.Items.Add("E&xit", Nothing, Sub() Close())
+      mnuTray.Items.Add("&Widgets", Nothing, Sub() ShowWidgetList())
+      Dim mnuLock As New ToolStripMenuItem("Lock Widgets") With {.CheckOnClick = True, .Checked = True}
+      AddHandler mnuLock.CheckedChanged, Sub() LockWidgets(mnuLock.Checked)
+      mnuTray.Items.Add(mnuLock)
+      LockWidgets(mnuLock.Checked)
+      mnuTray.Items.Add("&Options", Nothing, Nothing)
+      mnuTray.Items.Add(New ToolStripSeparator())
+      mnuTray.Items.Add("E&xit", Nothing, Sub() ExitApp())
 
       If errors.Count > 0 Then ShowError(String.Join(Environment.NewLine, errors))
    End Sub
@@ -60,7 +116,7 @@ Public Class frmDesktopWidgets
       Dim found = False
       For Each t In Assembly.LoadFrom(fileName).GetTypes()
          If t.IsClass AndAlso Not t.IsAbstract AndAlso GetType(IWidget).IsAssignableFrom(t) Then
-            Dim runner As New WidgetRunner(DirectCast(Activator.CreateInstance(t), IWidget), positions)
+            Dim runner As New WidgetRunner(Path.GetFileName(fileName), DirectCast(Activator.CreateInstance(t), IWidget), positions)
             runner.Open()
             runners.Add(runner)
             found = True
@@ -87,26 +143,40 @@ Public Class frmDesktopWidgets
       End Try
    End Sub
 
-   ' Exit: closing the widgets saves their positions
-   Private Sub Form1_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
-      If trayIcon IsNot Nothing Then trayIcon.Visible = False
-      Try
-         For Each runner In runners
-            runner.Close()
-         Next
-      Catch ex As Exception
-         ShowError("Positions not saved: " & ex.Message)
-      End Try
+   Public Sub ShowAlreadyRunning()
+      trayIcon?.ShowBalloonTip(3000, "DesktopWidget", "DesktopWidget is already running.", ToolTipIcon.Info)
    End Sub
 
    Private Shared Sub ShowError(message As String)
       MessageBox.Show(message, "DesktopWidget", MessageBoxButtons.OK, MessageBoxIcon.Warning)
    End Sub
 
-   Private Sub frmDesktopWidgets_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-      lvWidgets.View = View.Details
-      lvWidgets.CheckBoxes = True
-      lvWidgets.Columns.Add("Widget", 100, HorizontalAlignment.Left)
-      lvWidgets.Columns.Add("Description", 350, HorizontalAlignment.Left)
+   ' One row per widget: file name, title and description
+   Private Sub FillWidgetList()
+      For Each runner In runners
+         Dim item As New ListViewItem(runner.FileName) With {.Tag = runner}
+         item.SubItems.Add(runner.Title)
+         item.SubItems.Add(runner.Description)
+         lvWidgets.Items.Add(item)
+      Next
    End Sub
+
+   Private Sub ShowWidgetList()
+      canShow = True
+      Show()
+      Activate()
+   End Sub
+
+   ' A locked widget can't be moved and has no context menu
+   Private Sub LockWidgets(locked As Boolean)
+      For Each runner In runners
+         runner.Locked = locked
+      Next
+   End Sub
+
+   Private Sub ExitApp()
+      exiting = True
+      Close()
+   End Sub
+
 End Class
