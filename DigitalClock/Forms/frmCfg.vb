@@ -5,7 +5,7 @@
    ' frmCfg: Load: shows the current settings
    Private Sub frmCfg_Load(sender As Object, e As EventArgs) Handles MyBase.Load
       rbtnSolid.Checked = (displayMode = Mode.Solid)
-      rbtnOacity.Checked = (displayMode = Mode.Opaque)
+      rbtnOpacity.Checked = (displayMode = Mode.Opacity)
       rbtnTranslucent.Checked = (displayMode = Mode.Translucent)
       tbOpacity.Value = opacityPercent
       UpdateOpacity()
@@ -27,7 +27,7 @@
    ' btnOk: Click: saves the settings and closes the form
    Private Sub btnOk_Click(sender As Object, e As EventArgs) Handles btnOk.Click
       Dim newMode = Mode.Solid
-      If rbtnOacity.Checked Then newMode = Mode.Opaque
+      If rbtnOpacity.Checked Then newMode = Mode.Opacity
       If rbtnTranslucent.Checked Then newMode = Mode.Translucent
 
       Try

@@ -12,7 +12,7 @@
     <Platform Solution="*|x64" Project="x64" />
     <Platform Solution="*|x86" Project="x86" />
   </Project>
-  <Project Path="WidgetApi/WidgetApi.vbproj">
+  <Project Path="WidgetApi/WidgetApi.vbproj" DisplayName="WidgetAPI">
     <Platform Solution="*|x64" Project="x64" />
     <Platform Solution="*|x86" Project="x86" />
   </Project>

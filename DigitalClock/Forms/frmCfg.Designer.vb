@@ -28,7 +28,7 @@ Partial Class frmCfg
       btnCancel = New System.Windows.Forms.Button()
       grpBoxDisplayMode = New System.Windows.Forms.GroupBox()
       rbtnTranslucent = New System.Windows.Forms.RadioButton()
-      rbtnOacity = New System.Windows.Forms.RadioButton()
+      rbtnOpacity = New System.Windows.Forms.RadioButton()
       rbtnSolid = New System.Windows.Forms.RadioButton()
       CType(tbOpacity, ComponentModel.ISupportInitialize).BeginInit()
       grpBoxDisplayMode.SuspendLayout()
@@ -77,7 +77,7 @@ Partial Class frmCfg
       ' grpBoxDisplayMode
       ' 
       grpBoxDisplayMode.Controls.Add(rbtnTranslucent)
-      grpBoxDisplayMode.Controls.Add(rbtnOacity)
+      grpBoxDisplayMode.Controls.Add(rbtnOpacity)
       grpBoxDisplayMode.Controls.Add(rbtnSolid)
       grpBoxDisplayMode.Location = New System.Drawing.Point(12, 11)
       grpBoxDisplayMode.Name = "grpBoxDisplayMode"
@@ -97,16 +97,16 @@ Partial Class frmCfg
       rbtnTranslucent.Text = "Translucent"
       rbtnTranslucent.UseVisualStyleBackColor = True
       ' 
-      ' rbtnOacity
+      ' rbtnOpacity
       ' 
-      rbtnOacity.AutoSize = True
-      rbtnOacity.Location = New System.Drawing.Point(6, 47)
-      rbtnOacity.Name = "rbtnOacity"
-      rbtnOacity.Size = New System.Drawing.Size(66, 19)
-      rbtnOacity.TabIndex = 10
-      rbtnOacity.TabStop = True
-      rbtnOacity.Text = "Opacity"
-      rbtnOacity.UseVisualStyleBackColor = True
+      rbtnOpacity.AutoSize = True
+      rbtnOpacity.Location = New System.Drawing.Point(6, 47)
+      rbtnOpacity.Name = "rbtnOpacity"
+      rbtnOpacity.Size = New System.Drawing.Size(66, 19)
+      rbtnOpacity.TabIndex = 10
+      rbtnOpacity.TabStop = True
+      rbtnOpacity.Text = "Opacity"
+      rbtnOpacity.UseVisualStyleBackColor = True
       ' 
       ' rbtnSolid
       ' 
@@ -149,6 +149,6 @@ Partial Class frmCfg
    Friend WithEvents btnCancel As System.Windows.Forms.Button
    Friend WithEvents grpBoxDisplayMode As System.Windows.Forms.GroupBox
    Friend WithEvents rbtnTranslucent As System.Windows.Forms.RadioButton
-   Friend WithEvents rbtnOacity As System.Windows.Forms.RadioButton
+   Friend WithEvents rbtnOpacity As System.Windows.Forms.RadioButton
    Friend WithEvents rbtnSolid As System.Windows.Forms.RadioButton
 End Class

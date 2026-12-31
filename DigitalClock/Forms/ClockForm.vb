@@ -58,7 +58,7 @@ Public Class ClockForm
       End Using
    End Sub
 
-   ' Solid: normal window. Opaque: the whole window fades (Form.Opacity).
+   ' Solid: normal window. Opacity: the whole window fades (Form.Opacity).
    ' Translucent: only the background fades; the card is drawn by DrawTranslucentCard
    Private Sub ApplySettings()
       ' Windows allows only one of the two kinds of transparency at a time, so both are switched off first
@@ -68,7 +68,7 @@ Public Class ClockForm
 
       isTranslucent = (displayMode = Mode.Translucent)
       UpdateStyles()
-      If displayMode = Mode.Opaque Then Opacity = opacityPercent / 100
+      If displayMode = Mode.Opacity Then Opacity = opacityPercent / 100
 
       lblTime.Visible = Not isTranslucent
       UpdateRegion()

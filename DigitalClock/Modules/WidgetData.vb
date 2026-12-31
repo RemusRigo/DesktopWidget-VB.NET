@@ -6,7 +6,7 @@ Module WidgetData
 
    Public Enum Mode
       Solid
-      Opaque
+      Opacity
       Translucent
    End Enum
 
