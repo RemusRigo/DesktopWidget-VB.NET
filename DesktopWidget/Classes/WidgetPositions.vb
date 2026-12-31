@@ -1,6 +1,6 @@
 ﻿Imports Microsoft.Win32
 
-' Remembers where each widget was, in the registry:
+' Remembers where each widget was and whether it runs at the start, in the registry:
 ' HKEY_CURRENT_USER\Software\Remus RIGO\DesktopWidget-VB.NET\<WidgetName>
 Public Class WidgetPositions
 
@@ -34,6 +34,20 @@ Public Class WidgetPositions
          Next
       End Using
    End Sub
+
+   Public Sub SaveRunAtStart(widgetName As String, run As Boolean)
+      Using key = Registry.CurrentUser.CreateSubKey(WidgetKey(widgetName))
+         key.SetValue("RunAtStart", If(run, 1, 0), RegistryValueKind.DWord)
+      End Using
+   End Sub
+
+   ' A widget without a saved choice runs
+   Public Function LoadRunAtStart(widgetName As String) As Boolean
+      Using key = Registry.CurrentUser.OpenSubKey(WidgetKey(widgetName))
+         Dim saved = key?.GetValue("RunAtStart")
+         Return TypeOf saved IsNot Integer OrElse CInt(saved) <> 0
+      End Using
+   End Function
 
    ' A backslash in the name would create an extra level of keys
    Private Shared Function WidgetKey(widgetName As String) As String

@@ -28,7 +28,7 @@ Partial Class frmCfg
       btnCancel = New System.Windows.Forms.Button()
       grpBoxDisplayMode = New System.Windows.Forms.GroupBox()
       rbtnTranslucent = New System.Windows.Forms.RadioButton()
-      rbtnOpaque = New System.Windows.Forms.RadioButton()
+      rbtnOacity = New System.Windows.Forms.RadioButton()
       rbtnSolid = New System.Windows.Forms.RadioButton()
       CType(tbOpacity, ComponentModel.ISupportInitialize).BeginInit()
       grpBoxDisplayMode.SuspendLayout()
@@ -36,11 +36,13 @@ Partial Class frmCfg
       ' 
       ' tbOpacity
       ' 
-      tbOpacity.Location = New System.Drawing.Point(200, 12)
+      tbOpacity.Location = New System.Drawing.Point(236, 12)
       tbOpacity.Maximum = 100
+      tbOpacity.Minimum = 20
       tbOpacity.Name = "tbOpacity"
-      tbOpacity.Size = New System.Drawing.Size(306, 45)
+      tbOpacity.Size = New System.Drawing.Size(270, 45)
       tbOpacity.TabIndex = 0
+      tbOpacity.TickFrequency = 10
       tbOpacity.Value = 20
       ' 
       ' lblOpacity
@@ -75,7 +77,7 @@ Partial Class frmCfg
       ' grpBoxDisplayMode
       ' 
       grpBoxDisplayMode.Controls.Add(rbtnTranslucent)
-      grpBoxDisplayMode.Controls.Add(rbtnOpaque)
+      grpBoxDisplayMode.Controls.Add(rbtnOacity)
       grpBoxDisplayMode.Controls.Add(rbtnSolid)
       grpBoxDisplayMode.Location = New System.Drawing.Point(12, 11)
       grpBoxDisplayMode.Name = "grpBoxDisplayMode"
@@ -95,16 +97,16 @@ Partial Class frmCfg
       rbtnTranslucent.Text = "Translucent"
       rbtnTranslucent.UseVisualStyleBackColor = True
       ' 
-      ' rbtnOpaque
+      ' rbtnOacity
       ' 
-      rbtnOpaque.AutoSize = True
-      rbtnOpaque.Location = New System.Drawing.Point(6, 47)
-      rbtnOpaque.Name = "rbtnOpaque"
-      rbtnOpaque.Size = New System.Drawing.Size(67, 19)
-      rbtnOpaque.TabIndex = 10
-      rbtnOpaque.TabStop = True
-      rbtnOpaque.Text = "Opaque"
-      rbtnOpaque.UseVisualStyleBackColor = True
+      rbtnOacity.AutoSize = True
+      rbtnOacity.Location = New System.Drawing.Point(6, 47)
+      rbtnOacity.Name = "rbtnOacity"
+      rbtnOacity.Size = New System.Drawing.Size(66, 19)
+      rbtnOacity.TabIndex = 10
+      rbtnOacity.TabStop = True
+      rbtnOacity.Text = "Opacity"
+      rbtnOacity.UseVisualStyleBackColor = True
       ' 
       ' rbtnSolid
       ' 
@@ -147,6 +149,6 @@ Partial Class frmCfg
    Friend WithEvents btnCancel As System.Windows.Forms.Button
    Friend WithEvents grpBoxDisplayMode As System.Windows.Forms.GroupBox
    Friend WithEvents rbtnTranslucent As System.Windows.Forms.RadioButton
-   Friend WithEvents rbtnOpaque As System.Windows.Forms.RadioButton
+   Friend WithEvents rbtnOacity As System.Windows.Forms.RadioButton
    Friend WithEvents rbtnSolid As System.Windows.Forms.RadioButton
 End Class

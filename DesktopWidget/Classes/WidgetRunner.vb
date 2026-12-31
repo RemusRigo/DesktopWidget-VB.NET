@@ -49,6 +49,15 @@ Public Class WidgetRunner
       End Get
    End Property
 
+   Public Property RunAtStart As Boolean
+      Get
+         Return positions.LoadRunAtStart(Name)
+      End Get
+      Set(value As Boolean)
+         positions.SaveRunAtStart(Name, value)
+      End Set
+   End Property
+
    Public Sub Open()
       If IsOpen Then Return
 

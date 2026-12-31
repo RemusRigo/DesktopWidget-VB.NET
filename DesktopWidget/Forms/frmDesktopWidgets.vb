@@ -111,15 +111,15 @@ Public Class frmDesktopWidgets
       Next
    End Sub
 
-   ' Finds the classes that implement IWidget and opens their windows
+   ' Finds the classes that implement IWidget and opens the ones that run at the start
    Private Sub RunWidget(fileName As String)
       Dim found = False
       For Each t In Assembly.LoadFrom(fileName).GetTypes()
          If t.IsClass AndAlso Not t.IsAbstract AndAlso GetType(IWidget).IsAssignableFrom(t) Then
             Dim runner As New WidgetRunner(Path.GetFileName(fileName), DirectCast(Activator.CreateInstance(t), IWidget), positions)
-            runner.Open()
             runners.Add(runner)
             found = True
+            If runner.RunAtStart Then runner.Open()
          End If
       Next
       If Not found Then Throw New InvalidOperationException("No class implements IWidget.")
@@ -151,14 +151,26 @@ Public Class frmDesktopWidgets
       MessageBox.Show(message, "DesktopWidget", MessageBoxButtons.OK, MessageBoxIcon.Warning)
    End Sub
 
-   ' One row per widget: file name, title and description
+   ' One row per widget: file name, title and description; checked = runs when the app starts
    Private Sub FillWidgetList()
       For Each runner In runners
          Dim item As New ListViewItem(runner.FileName) With {.Tag = runner}
          item.SubItems.Add(runner.Title)
          item.SubItems.Add(runner.Description)
+         item.Checked = runner.RunAtStart
          lvWidgets.Items.Add(item)
       Next
+      ' Connected only now, so that filling the list does not save anything
+      AddHandler lvWidgets.ItemChecked, AddressOf lvWidgets_ItemChecked
+   End Sub
+
+   ' Saves the choice for the next start; does not open or close the widget now
+   Private Sub lvWidgets_ItemChecked(sender As Object, e As ItemCheckedEventArgs)
+      Try
+         DirectCast(e.Item.Tag, WidgetRunner).RunAtStart = e.Item.Checked
+      Catch ex As Exception
+         ShowError("Setting not saved: " & ex.Message)
+      End Try
    End Sub
 
    Private Sub ShowWidgetList()

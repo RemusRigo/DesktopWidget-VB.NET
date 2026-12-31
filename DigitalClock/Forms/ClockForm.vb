@@ -1,5 +1,6 @@
 ﻿Imports System.Drawing
 Imports System.Drawing.Drawing2D
+Imports System.Drawing.Text
 Imports System.Windows.Forms
 Imports WidgetApi
 
@@ -8,12 +9,14 @@ Public Class ClockForm
    Inherits Form
 
    Private Const CornerRadius As Integer = 16
+   Private Const WS_EX_LAYERED As Integer = &H80000
 
    Private WithEvents lblTime As New Label()
    Private WithEvents tmrClock As New System.Windows.Forms.Timer()
    Private ReadOnly mnuCard As New ContextMenuStrip()
 
    Private ReadOnly widget As IWidget
+   Private isTranslucent As Boolean
    Private isDragging As Boolean
    Private dragStart As Point
 
@@ -37,13 +40,79 @@ Public Class ClockForm
       ' Leaves room around the label for the card's border
       Padding = New Padding(6)
 
+      mnuCard.Items.Add("&Settings...", Nothing, Sub() ShowSettings())
       mnuCard.Items.Add("&Close", Nothing, Sub() Close())
       AddHandler mnuCard.Opening, Sub(sender, e) e.Cancel = widget.Locked
       ContextMenuStrip = mnuCard
       lblTime.ContextMenuStrip = mnuCard
 
+      LoadSettings()
+      ApplySettings()
       UpdateTime()
       tmrClock.Start()
+   End Sub
+
+   Private Sub ShowSettings()
+      Using cfg As New frmCfg()
+         If cfg.ShowDialog(Me) = DialogResult.OK Then ApplySettings()
+      End Using
+   End Sub
+
+   ' Solid: normal window. Opaque: the whole window fades (Form.Opacity).
+   ' Translucent: only the background fades; the card is drawn by DrawTranslucentCard
+   Private Sub ApplySettings()
+      ' Windows allows only one of the two kinds of transparency at a time, so both are switched off first
+      Opacity = 1
+      isTranslucent = False
+      UpdateStyles()
+
+      isTranslucent = (displayMode = Mode.Translucent)
+      UpdateStyles()
+      If displayMode = Mode.Opaque Then Opacity = opacityPercent / 100
+
+      lblTime.Visible = Not isTranslucent
+      UpdateRegion()
+      Invalidate()
+      DrawTranslucentCard()
+   End Sub
+
+   Protected Overrides ReadOnly Property CreateParams As CreateParams
+      Get
+         Dim cp = MyBase.CreateParams
+         If isTranslucent Then cp.ExStyle = cp.ExStyle Or WS_EX_LAYERED
+         Return cp
+      End Get
+   End Property
+
+   Protected Overrides Sub OnHandleCreated(e As EventArgs)
+      MyBase.OnHandleCreated(e)
+      DrawTranslucentCard()
+   End Sub
+
+   ' Draws background, border and time into a bitmap with transparency and gives it to Windows
+   Private Sub DrawTranslucentCard()
+      If Not isTranslucent OrElse Not IsHandleCreated Then Return
+
+      Using bmp As New Bitmap(ClientSize.Width, ClientSize.Height)
+         Using g = Graphics.FromImage(bmp)
+            g.SmoothingMode = SmoothingMode.AntiAlias
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit   ' ClearType needs a solid background
+
+            Using path = CreateCardPath(New Rectangle(1, 1, ClientSize.Width - 3, ClientSize.Height - 3))
+               Using brush As New SolidBrush(Color.FromArgb(opacityPercent * 255 \ 100, BackColor))
+                  g.FillPath(brush, path)
+               End Using
+               DrawBorder(g, path)
+            End Using
+
+            Using brush As New SolidBrush(lblTime.ForeColor)
+               Using format As New StringFormat() With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                  g.DrawString(lblTime.Text, lblTime.Font, brush, New RectangleF(0, 0, ClientSize.Width, ClientSize.Height), format)
+               End Using
+            End Using
+         End Using
+         LayeredWindow.SetBitmap(Me, bmp)
+      End Using
    End Sub
 
    Private Sub tmrClock_Tick(sender As Object, e As EventArgs) Handles tmrClock.Tick
@@ -55,6 +124,7 @@ Public Class ClockForm
       Dim currentTime = DateTime.Now
       lblTime.Text = currentTime.ToString("HH:mm:ss")
       tmrClock.Interval = 1000 - currentTime.Millisecond
+      DrawTranslucentCard()
    End Sub
 
    Protected Overrides Sub Dispose(disposing As Boolean)
@@ -83,15 +153,23 @@ Public Class ClockForm
       isDragging = False
    End Sub
 
-   ' Cuts the window to the card's shape
    Protected Overrides Sub OnSizeChanged(e As EventArgs)
       MyBase.OnSizeChanged(e)
+      UpdateRegion()
+   End Sub
+
+   ' Cuts the window to the card's shape; a translucent card has its shape, with smooth corners, in the bitmap
+   Private Sub UpdateRegion()
       If ClientSize.Width = 0 OrElse ClientSize.Height = 0 Then Return
 
       Dim oldRegion = Region
-      Using path = CreateCardPath(New Rectangle(Point.Empty, ClientSize))
-         Region = New Region(path)
-      End Using
+      If isTranslucent Then
+         Region = Nothing
+      Else
+         Using path = CreateCardPath(New Rectangle(Point.Empty, ClientSize))
+            Region = New Region(path)
+         End Using
+      End If
       oldRegion?.Dispose()
    End Sub
 
@@ -100,9 +178,13 @@ Public Class ClockForm
       MyBase.OnPaint(e)
       e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
       Using path = CreateCardPath(New Rectangle(1, 1, ClientSize.Width - 3, ClientSize.Height - 3))
-         Using pen As New Pen(Color.FromArgb(80, 84, 96), 2)
-            e.Graphics.DrawPath(pen, path)
-         End Using
+         DrawBorder(e.Graphics, path)
+      End Using
+   End Sub
+
+   Private Shared Sub DrawBorder(g As Graphics, path As GraphicsPath)
+      Using pen As New Pen(Color.FromArgb(80, 84, 96), 2)
+         g.DrawPath(pen, path)
       End Using
    End Sub
 
