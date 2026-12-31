@@ -19,8 +19,9 @@ DesktopWidget: A Windows tray app that shows small widgets on your desktop, behi
 * Widgets Stay on the desktop, behind your other windows
 * Widgets positions are remembered
 * Widgets have Solid, Opacity and Translucent display modes
-* SystemTray ContextMenu: select the widgets, lock/unlock widgets, options, exit
+* SystemTray ContextMenu: select the widgets, edit mode, options, exit
 * Only one copy of the app runs at a time
+* Can start at user login
 * Included widget:
   * **Digital Clock** (2026-12-31)
 
@@ -54,6 +55,8 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
+* 2027-01-01: Change: Lock Widgets is now Edit Mode
+* 2026-12-31: Add: Options: start at user login
 * 2026-12-31: Add: Choose which widgets run when the app starts
 * 2026-12-31: Add: Digital Clock settings (Solid, Opacity, Translucent)
 * 2026-12-31: Add: Widgets stay on the desktop, behind other windows

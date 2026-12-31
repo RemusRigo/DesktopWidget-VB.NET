@@ -1,7 +1,7 @@
 ﻿Imports System.IO
 Imports System.Reflection
 Imports System.Text
-Imports WidgetApi
+Imports WidgetAPI
 
 ' The main form starts hidden: it owns the tray icon, runs the widgets and shows the widget list
 Public Class frmDesktopWidgets
@@ -13,6 +13,7 @@ Public Class frmDesktopWidgets
    Private started As Boolean
    Private canShow As Boolean
    Private exiting As Boolean
+   Private options As frmCfg
 
 #Region "Overridden Subs"
 
@@ -87,11 +88,10 @@ Public Class frmDesktopWidgets
       Next
       If runners.Count > 0 Then mnuTray.Items.Add(New ToolStripSeparator())
       mnuTray.Items.Add("&Widgets", Nothing, Sub() ShowWidgetList())
-      Dim mnuLock As New ToolStripMenuItem("Lock Widgets") With {.CheckOnClick = True, .Checked = True}
-      AddHandler mnuLock.CheckedChanged, Sub() LockWidgets(mnuLock.Checked)
-      mnuTray.Items.Add(mnuLock)
-      LockWidgets(mnuLock.Checked)
-      mnuTray.Items.Add("&Options", Nothing, Nothing)
+      Dim mnuEdit As New ToolStripMenuItem("Edit Mode") With {.CheckOnClick = True, .Checked = (widgetsEditMode = EditMode.IsOn)}
+      AddHandler mnuEdit.CheckedChanged, Sub() widgetsEditMode = If(mnuEdit.Checked, EditMode.IsOn, EditMode.IsOff)
+      mnuTray.Items.Add(mnuEdit)
+      mnuTray.Items.Add("&Options", Nothing, Sub() ShowOptions())
       mnuTray.Items.Add(New ToolStripSeparator())
       mnuTray.Items.Add("E&xit", Nothing, Sub() ExitApp())
 
@@ -179,11 +179,20 @@ Public Class frmDesktopWidgets
       Activate()
    End Sub
 
-   ' A locked widget can't be moved and has no context menu
-   Private Sub LockWidgets(locked As Boolean)
-      For Each runner In runners
-         runner.Locked = locked
-      Next
+   ' Opens the options, or brings them to the front if they are already open
+   Private Sub ShowOptions()
+      If options IsNot Nothing Then
+         options.Activate()
+         Return
+      End If
+
+      options = New frmCfg()
+      Try
+         options.ShowDialog()
+      Finally
+         options.Dispose()
+         options = Nothing
+      End Try
    End Sub
 
    Private Sub ExitApp()

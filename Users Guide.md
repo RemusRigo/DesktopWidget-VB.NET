@@ -57,8 +57,8 @@ Right-click the tray icon:
 |-|-|
 |Widget name, e.g. **Digital Clock**|Opens or closes the widget; a check mark means it is open|
 |**Widgets**|Opens the widget list|
-|**Lock Widgets**|Checked: widgets can't be moved and have no right-click menu. Checked again at every start|
-|**Options**|Not available yet|
+|**Edit Mode**|Checked: widgets can be moved and have a right-click menu. Unchecked: they are locked. Always unchecked when the app starts|
+|**Options**|Opens the settings of the app|
 |**Exit**|Closes all widgets and ends the app|
 
 ### Widget list
@@ -68,19 +68,31 @@ The list shows the file name, title and description of every widget in the `Widg
 The checkbox decides whether a widget runs when the app starts. It does not open or close the widget right away; use the tray menu for that.
 A new widget is checked. Closing the list with **X** only hides it; the widgets keep running.
 
+### Options
+
+|Setting|Meaning|
+|-|-|
+|**Start at user login**|Starts DesktopWidget when you log in to Windows. Only for your Windows account|
+
+**Ok** saves the setting; **Cancel** changes nothing.
+
+If you disable DesktopWidget in Task Manager (**Startup apps**), the box is unchecked too. Check it and click **Ok** to enable it again.
+
+If you move the DesktopWidget folder, start the app from the new place, open **Options** and click **Ok** once, so Windows finds it again.
+
 ### Moving a widget
 
 Widgets stay on the desktop, behind your other windows.
 
-1. Uncheck **Lock Widgets** in the tray menu.
+1. Check **Edit Mode** in the tray menu.
 2. Drag the widget with the left mouse button.
-3. Check **Lock Widgets** again, so you don't move it by accident.
+3. Uncheck **Edit Mode** again, so you don't move it by accident.
 
 The position is saved when the widget closes, also with **Exit**. If you end the app from Task Manager, the new position is lost.
 
 ### Digital Clock
 
-Shows the current time. With **Lock Widgets** unchecked, right-click the clock for its menu:
+Shows the current time. With **Edit Mode** checked, right-click the clock for its menu:
 
 |Item|What it does|
 |-|-|
@@ -117,13 +129,15 @@ The settings are stored in the registry, in one key per widget: `HKEY_CURRENT_US
 |`Mode`|Digital Clock only: 0 = Solid, 1 = Opacity, 2 = Translucent|
 |`Opacity`|Digital Clock only: opacity in %|
 
+**Start at user login** is stored as `DesktopWidget-VB.NET` in `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`.
+
 If a saved position is no longer on any screen, for example because a monitor was removed, the widget opens at its default position.
 
 
 
 ## Uninstall
 
-1. Choose **Exit** in the tray menu.
+1. In **Options**, uncheck **Start at user login** and click **Ok**. Then choose **Exit** in the tray menu.
 2. Delete the folder you copied in step 2 of *Install*.
 3. Optional: remove the settings by running in a Command Prompt:
    ```

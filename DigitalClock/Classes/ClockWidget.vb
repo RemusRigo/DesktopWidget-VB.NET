@@ -1,5 +1,5 @@
 ﻿Imports System.Windows.Forms
-Imports WidgetApi
+Imports WidgetAPI
 
 Public Class ClockWidget
    Implements IWidget
@@ -22,9 +22,7 @@ Public Class ClockWidget
       End Get
    End Property
 
-   Public Property Locked As Boolean = True Implements IWidget.Locked
-
    Public Function CreateWindow() As Form Implements IWidget.CreateWindow
-      Return New ClockForm(Me)
+      Return New ClockForm()
    End Function
 End Class

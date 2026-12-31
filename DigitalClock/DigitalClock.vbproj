@@ -34,7 +34,7 @@
    </Target>
 
    <ItemGroup>
-      <ProjectReference Include="..\WidgetApi\WidgetAPI.vbproj" Private="false" />
+      <ProjectReference Include="..\WidgetAPI\WidgetAPI.vbproj" Private="false" />
    </ItemGroup>
 
 </Project>

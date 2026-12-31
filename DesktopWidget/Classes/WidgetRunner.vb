@@ -1,4 +1,4 @@
-﻿Imports WidgetApi
+﻿Imports WidgetAPI
 
 ' One loaded widget: opens and closes its window and remembers the position
 Public Class WidgetRunner
@@ -26,15 +26,6 @@ Public Class WidgetRunner
       Get
          Return widget.Description
       End Get
-   End Property
-
-   Public Property Locked As Boolean
-      Get
-         Return widget.Locked
-      End Get
-      Set(value As Boolean)
-         widget.Locked = value
-      End Set
    End Property
 
    Public ReadOnly Property Name As String

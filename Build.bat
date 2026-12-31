@@ -14,4 +14,4 @@ dotnet build -f net10.0-windows -c Release -p:Platform=x86 -p:DebugType=None -p:
 copy *.md .\bin\Release /Y
 copy *.txt .\bin\Release /Y
 
-pause
+timeout 30

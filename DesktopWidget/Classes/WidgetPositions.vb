@@ -4,8 +4,6 @@
 ' HKEY_CURRENT_USER\Software\Remus RIGO\DesktopWidget-VB.NET\<WidgetName>
 Public Class WidgetPositions
 
-   Private Const AppKey As String = "Software\Remus RIGO\DesktopWidget-VB.NET"
-
    Public Sub Save(widgetName As String, window As Form)
       Using key = Registry.CurrentUser.CreateSubKey(WidgetKey(widgetName))
          key.SetValue("Left", window.Left, RegistryValueKind.DWord)
@@ -51,7 +49,7 @@ Public Class WidgetPositions
 
    ' A backslash in the name would create an extra level of keys
    Private Shared Function WidgetKey(widgetName As String) As String
-      Return AppKey & "\" & widgetName.Replace("\", "_")
+      Return regPath & "\" & widgetName.Replace("\", "_")
    End Function
 
 End Class
