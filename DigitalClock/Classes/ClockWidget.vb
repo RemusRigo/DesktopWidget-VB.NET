@@ -23,6 +23,6 @@ Public Class ClockWidget
    End Property
 
    Public Function CreateWindow() As Form Implements IWidget.CreateWindow
-      Return New ClockForm()
+      Return New frmClock()
    End Function
 End Class

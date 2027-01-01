@@ -5,16 +5,20 @@ Imports System.Windows.Forms
 Imports WidgetAPI
 
 ' A borderless window with rounded corners that looks like a card
-Public Class ClockForm
+' (it uses Size, because ClientSize is wrong until the window exists)
+Public Class frmClock
    Inherits Form
 
    Private Const CornerRadius As Integer = 16
+   Private Const OriginalFontSize As Single = 28.0F
+   Private Shared ReadOnly OriginalSize As New Size(240, 110)
    Private Const WS_EX_LAYERED As Integer = &H80000
 
    Private WithEvents lblTime As New Label()
    Private WithEvents tmrClock As New System.Windows.Forms.Timer()
    Private ReadOnly mnuCard As New ContextMenuStrip()
 
+   Private timeFont As Font
    Private isTranslucent As Boolean
    Private isDragging As Boolean
    Private dragStart As Point
@@ -24,13 +28,14 @@ Public Class ClockForm
       FormBorderStyle = FormBorderStyle.None
       ShowInTaskbar = False
       StartPosition = FormStartPosition.CenterScreen
-      ClientSize = New Size(240, 110)
+      Size = OriginalSize
+      MinimumSize = New Size(120, 55)
       BackColor = Color.FromArgb(32, 34, 40)
       DoubleBuffered = True
+      ResizeRedraw = True
 
       lblTime.Dock = DockStyle.Fill
       lblTime.TextAlign = ContentAlignment.MiddleCenter
-      lblTime.Font = New Font("Segoe UI", 28.0F)
       lblTime.ForeColor = Color.White
       lblTime.BackColor = Color.Transparent
       Controls.Add(lblTime)
@@ -39,11 +44,13 @@ Public Class ClockForm
       Padding = New Padding(6)
 
       mnuCard.Items.Add("&Settings...", Nothing, Sub() ShowSettings())
+      mnuCard.Items.Add("&Reset Size", Nothing, Sub() Size = OriginalSize)
       mnuCard.Items.Add("&Close", Nothing, Sub() Close())
       AddHandler mnuCard.Opening, Sub(sender, e) e.Cancel = (widgetsEditMode = EditMode.IsOff)
       ContextMenuStrip = mnuCard
       lblTime.ContextMenuStrip = mnuCard
 
+      UpdateFont()
       LoadSettings()
       ApplySettings()
       UpdateTime()
@@ -91,12 +98,12 @@ Public Class ClockForm
    Private Sub DrawTranslucentCard()
       If Not isTranslucent OrElse Not IsHandleCreated Then Return
 
-      Using bmp As New Bitmap(ClientSize.Width, ClientSize.Height)
+      Using bmp As New Bitmap(Width, Height)
          Using g = Graphics.FromImage(bmp)
             g.SmoothingMode = SmoothingMode.AntiAlias
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit   ' ClearType needs a solid background
 
-            Using path = CreateCardPath(New Rectangle(1, 1, ClientSize.Width - 3, ClientSize.Height - 3))
+            Using path = CreateCardPath(New Rectangle(1, 1, Width - 3, Height - 3))
                Using brush As New SolidBrush(Color.FromArgb(opacityPercent * 255 \ 100, BackColor))
                   g.FillPath(brush, path)
                End Using
@@ -105,7 +112,7 @@ Public Class ClockForm
 
             Using brush As New SolidBrush(lblTime.ForeColor)
                Using format As New StringFormat() With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                  g.DrawString(lblTime.Text, lblTime.Font, brush, New RectangleF(0, 0, ClientSize.Width, ClientSize.Height), format)
+                  g.DrawString(lblTime.Text, lblTime.Font, brush, New RectangleF(0, 0, Width, Height), format)
                End Using
             End Using
          End Using
@@ -129,6 +136,7 @@ Public Class ClockForm
       If disposing Then
          tmrClock.Dispose()
          mnuCard.Dispose()
+         timeFont?.Dispose()
       End If
       MyBase.Dispose(disposing)
    End Sub
@@ -153,18 +161,35 @@ Public Class ClockForm
 
    Protected Overrides Sub OnSizeChanged(e As EventArgs)
       MyBase.OnSizeChanged(e)
+      UpdateFont()
       UpdateRegion()
+      DrawTranslucentCard()
+   End Sub
+
+   ' Makes the time as much larger or smaller as the card is, compared with the original size
+   Private Sub UpdateFont()
+      If Width = 0 OrElse Height = 0 Then Return
+
+      Dim scale = Math.Min(Width / OriginalSize.Width, Height / OriginalSize.Height)
+      Dim newSize = CSng(OriginalFontSize * scale)
+      ' The label ignores a new font that equals its old one, so the old one must not be disposed then
+      If timeFont IsNot Nothing AndAlso timeFont.Size = newSize Then Return
+
+      Dim oldFont = timeFont
+      timeFont = New Font("Segoe UI", newSize)
+      lblTime.Font = timeFont
+      oldFont?.Dispose()
    End Sub
 
    ' Cuts the window to the card's shape; a translucent card has its shape, with smooth corners, in the bitmap
    Private Sub UpdateRegion()
-      If ClientSize.Width = 0 OrElse ClientSize.Height = 0 Then Return
+      If Width = 0 OrElse Height = 0 Then Return
 
       Dim oldRegion = Region
       If isTranslucent Then
          Region = Nothing
       Else
-         Using path = CreateCardPath(New Rectangle(Point.Empty, ClientSize))
+         Using path = CreateCardPath(New Rectangle(Point.Empty, Size))
             Region = New Region(path)
          End Using
       End If
@@ -175,7 +200,7 @@ Public Class ClockForm
    Protected Overrides Sub OnPaint(e As PaintEventArgs)
       MyBase.OnPaint(e)
       e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
-      Using path = CreateCardPath(New Rectangle(1, 1, ClientSize.Width - 3, ClientSize.Height - 3))
+      Using path = CreateCardPath(New Rectangle(1, 1, Width - 3, Height - 3))
          DrawBorder(e.Graphics, path)
       End Using
    End Sub

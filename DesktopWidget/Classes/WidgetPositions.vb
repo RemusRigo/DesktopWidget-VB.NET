@@ -1,6 +1,6 @@
 ﻿Imports Microsoft.Win32
 
-' Remembers where each widget was and whether it runs at the start, in the registry:
+' Remembers the position and size of each widget and whether it runs at the start, in the registry:
 ' HKEY_CURRENT_USER\Software\Remus RIGO\DesktopWidget-VB.NET\<WidgetName>
 Public Class WidgetPositions
 
@@ -8,14 +8,22 @@ Public Class WidgetPositions
       Using key = Registry.CurrentUser.CreateSubKey(WidgetKey(widgetName))
          key.SetValue("Left", window.Left, RegistryValueKind.DWord)
          key.SetValue("Top", window.Top, RegistryValueKind.DWord)
+         key.SetValue("Width", window.Width, RegistryValueKind.DWord)
+         key.SetValue("Height", window.Height, RegistryValueKind.DWord)
       End Using
    End Sub
 
-   ' Moves the window to its saved position, unless its center would be off the screen
+   ' Gives the window its saved size and moves it to its saved position, unless its center would be off the screen
    ' (for example because a monitor was removed)
    Public Sub Restore(widgetName As String, window As Form)
       Using key = Registry.CurrentUser.OpenSubKey(WidgetKey(widgetName))
          If key Is Nothing Then Return
+
+         Dim savedWidth = key.GetValue("Width")
+         Dim savedHeight = key.GetValue("Height")
+         If TypeOf savedWidth Is Integer AndAlso TypeOf savedHeight Is Integer AndAlso CInt(savedWidth) > 0 AndAlso CInt(savedHeight) > 0 Then
+            window.Size = New Size(CInt(savedWidth), CInt(savedHeight))
+         End If
 
          Dim savedLeft = key.GetValue("Left")
          Dim savedTop = key.GetValue("Top")

@@ -17,13 +17,14 @@ DesktopWidget: A Windows tray app that shows small widgets on your desktop, behi
 * All Widgets are loaded in main app (check any widget you want to start/autoload when the app starts
 * Widgets contain a title and a description (displayed in the main app)
 * Widgets Stay on the desktop, behind your other windows
-* Widgets positions are remembered
-* Widgets have Solid, Opacity and Translucent display modes
+* Widgets positions and sizes are remembered
+* Digital Clock has Solid, Opacity and Translucent display modes
 * SystemTray ContextMenu: select the widgets, edit mode, options, exit
 * Only one copy of the app runs at a time
 * Can start at user login
-* Included widget:
+* Included widgets:
   * **Digital Clock** (2026-12-31)
+  * **CPU** (2027-01-01): CPU load, in total and per core
 
 
 
@@ -55,6 +56,8 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🗺️ Roadmap
 
+* 2027-01-01: Add: CPU widget
+* 2027-01-01: Add: Resize widgets in Edit Mode, Reset Size
 * 2027-01-01: Change: Lock Widgets is now Edit Mode
 * 2026-12-31: Add: Options: start at user login
 * 2026-12-31: Add: Choose which widgets run when the app starts

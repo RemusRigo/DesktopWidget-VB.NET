@@ -1,6 +1,6 @@
 # DesktopWidget: User's Guide
 
-> DesktopWidget is **in progress**: the clock widget works, more widgets and features are planned.
+> DesktopWidget is **in progress**: the clock and CPU widgets work, more widgets and features are planned.
 
 
 
@@ -57,7 +57,7 @@ Right-click the tray icon:
 |-|-|
 |Widget name, e.g. **Digital Clock**|Opens or closes the widget; a check mark means it is open|
 |**Widgets**|Opens the widget list|
-|**Edit Mode**|Checked: widgets can be moved and have a right-click menu. Unchecked: they are locked. Always unchecked when the app starts|
+|**Edit Mode**|Checked: widgets can be moved and resized and have a right-click menu. Unchecked: they are locked. Always unchecked when the app starts|
 |**Options**|Opens the settings of the app|
 |**Exit**|Closes all widgets and ends the app|
 
@@ -80,15 +80,15 @@ If you disable DesktopWidget in Task Manager (**Startup apps**), the box is unch
 
 If you move the DesktopWidget folder, start the app from the new place, open **Options** and click **Ok** once, so Windows finds it again.
 
-### Moving a widget
+### Moving and resizing a widget
 
 Widgets stay on the desktop, behind your other windows.
 
 1. Check **Edit Mode** in the tray menu.
-2. Drag the widget with the left mouse button.
-3. Uncheck **Edit Mode** again, so you don't move it by accident.
+2. Drag the widget with the left mouse button to move it. Drag an edge or a corner to resize it.
+3. Uncheck **Edit Mode** again, so you don't change it by accident.
 
-The position is saved when the widget closes, also with **Exit**. If you end the app from Task Manager, the new position is lost.
+The position and size are saved when the widget closes, also with **Exit**. If you end the app from Task Manager, the changes are lost.
 
 ### Digital Clock
 
@@ -97,6 +97,7 @@ Shows the current time. With **Edit Mode** checked, right-click the clock for it
 |Item|What it does|
 |-|-|
 |**Settings...**|Opens the clock's settings|
+|**Reset Size**|Gives the clock its original size again|
 |**Close**|Closes the clock; open it again from the tray menu|
 
 The settings:
@@ -109,6 +110,17 @@ The settings:
 |**Opacity** slider|How visible the faded parts are, 20–100 % (default 80 %). Not used for **Solid**|
 
 **Ok** saves the settings and uses them right away; **Cancel** changes nothing.
+
+### CPU
+
+Shows the load of the processor, updated every second: the number at the top is the average, and each bar is one core.
+The numbers below the bars are the load in %; they are hidden if there is not enough room.
+
+A core with two threads (Hyper-Threading, SMT) has two bars, like the logical processors in Task Manager.
+Task Manager can show other values, because it also takes the clock speed into account.
+On a PC with more than 64 logical processors, only one group of them is shown.
+
+With **Edit Mode** checked, right-click the widget for **Reset Size** and **Close**.
 
 ### Adding and removing widgets
 
@@ -125,6 +137,7 @@ The settings are stored in the registry, in one key per widget: `HKEY_CURRENT_US
 |Value|Meaning|
 |-|-|
 |`Left` / `Top`|Position on the screen|
+|`Width` / `Height`|Size in pixels|
 |`RunAtStart`|1 = runs when the app starts, 0 = does not; missing = runs|
 |`Mode`|Digital Clock only: 0 = Solid, 1 = Opacity, 2 = Translucent|
 |`Opacity`|Digital Clock only: opacity in %|
